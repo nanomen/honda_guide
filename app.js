@@ -1,3 +1,34 @@
+const model = new URLSearchParams(location.search).get('car') === 'freed' ? 'freed' : 'stepwgn';
+const car = cars[model];
+document.body.dataset.car = model;
+document.querySelector(`[data-model="${model}"]`).setAttribute('aria-current', 'page');
+document.title = `Honda ${car.name} ${car.body} — справочник владельца`;
+document.querySelector('.hero h1').innerHTML = `Honda<br>${car.name} <em>${car.body}</em>`;
+document.querySelector('.hero-copy p').textContent = car.intro;
+document.querySelector('.eyebrow').innerHTML = '<span></span>' + car.edition.toUpperCase();
+const hero = document.querySelector('.hero-image img');
+hero.src = car.image;
+hero.alt = car.alt;
+document.querySelector('.hero-image figcaption').innerHTML = `${car.name.toUpperCase()} / ${car.body} <span>JAPAN · JDM</span>`;
+const specValues = document.querySelectorAll('.specs strong');
+specValues[0].textContent = car.body;
+specValues[1].textContent = car.engine;
+specValues[1].nextElementSibling.textContent = car.power;
+specValues[3].textContent = car.tyres;
+
+const baseGuides = model === 'freed'
+  ? [...freedGuides, ...stepGuides.filter(([id]) => id === 'audio' || id === 'driving')]
+  : stepGuides;
+const guides = [
+  ...baseGuides.filter(([id]) => id !== 'sources'),
+  ['seats', 'Компоновка салона и багажник', cabinGuide(car)],
+  ['accessories', 'Аксессуары для ' + car.name, accessoryGuide(car)],
+  ['services', 'Клубные и профильные сервисы Москвы и области', serviceGuide],
+  ['owners', 'Практика владельцев ' + car.name, ownerNotes[model] +
+    '<p class="source-note">Для этих записей DRIVE2 были доступны индексированные фрагменты. Ссылки ведут к полным бортжурналам.</p>'],
+  baseGuides.find(([id]) => id === 'sources')
+];
+
 const icons = {
   search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>',
   diagonal: '<path d="M6 18 18 6M8 6h10v10"/>',
@@ -5,6 +36,9 @@ const icons = {
   wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6m0 6v6M3 12h6m6 0h6"/>',
   battery: '<path d="M3 7h18v12H3zM7 7V4h3m4 0h3v3M7 13h4m-2-2v4m5-2h4"/>',
   drop: '<path d="M12 3C10 7 5 11 5 15a7 7 0 0 0 14 0c0-4-5-8-7-12ZM8 15a4 4 0 0 0 4 4"/>',
+  seat: '<path d="m5 4 2 10h10a3 3 0 0 1 3 3v2H7a2 2 0 0 1-2-2L3 5z"/>',
+  bag: '<path d="M4 8h16v12H4zM8 8V6a4 4 0 0 1 8 0v2"/>',
+  pin: '<path d="M19 10c0 6-7 11-7 11S5 16 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2"/>',
   road: '<path d="m8 3-4 18M16 3l4 18M12 3v3m0 4v4m0 4v3"/>'
 };
 document.querySelectorAll('[data-icon]').forEach(element => {
@@ -34,6 +68,11 @@ function showLinkedArticle() {
     else link.removeAttribute('aria-current');
   });
 }
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  const section = link && document.getElementById(link.hash.slice(1));
+  if (section?.tagName === 'DETAILS') section.open = true;
+});
 window.addEventListener('hashchange', showLinkedArticle);
 showLinkedArticle();
 
