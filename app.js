@@ -39,6 +39,8 @@ const icons = {
   seat: '<path d="m5 4 2 10h10a3 3 0 0 1 3 3v2H7a2 2 0 0 1-2-2L3 5z"/>',
   bag: '<path d="M4 8h16v12H4zM8 8V6a4 4 0 0 1 8 0v2"/>',
   pin: '<path d="M19 10c0 6-7 11-7 11S5 16 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2"/>',
+  parts: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7 5l9 5"/>',
+  wrench: '<path d="M20 4a6 6 0 0 1-7.6 7.5L6 18a2.1 2.1 0 0 1-3-3l6.5-6.4A6 6 0 0 1 17 1l-4 4 3 3z"/>',
   road: '<path d="m8 3-4 18M16 3l4 18M12 3v3m0 4v4m0 4v3"/>'
 };
 document.querySelectorAll('[data-icon]').forEach(element => {
@@ -57,12 +59,23 @@ for (const [id, title, content] of guides) {
   section.append(summary, body);
   articles.append(section);
 }
+const workshop = initWorkshop(model, car);
 function showLinkedArticle() {
   const id = location.hash.slice(1);
+  workshop.reveal(id);
   const section = document.getElementById(id);
   if (section?.tagName === 'DETAILS') section.open = true;
+  const workshopSection = id === 'parts' || id.startsWith('part-') ? 'parts'
+    : id === 'repairs' || id.startsWith('diy-') ? 'repairs' : '';
+  document.querySelectorAll('[data-model]').forEach(link => {
+    const sharedJob = id.startsWith('diy-') && repairsFor(link.dataset.model).some(job => 'diy-' + job.id === id);
+    const destination = sharedJob ? id : workshopSection;
+    link.href = '?car=' + link.dataset.model + (destination ? '#' + destination : '');
+  });
   document.querySelectorAll('.bar nav a').forEach(link => {
-    const active = link.hash === ('#' + (id === 'dictionary' ? id : !id || id === 'top' ? 'top' : 'topics'));
+    const activeSection = id === 'dictionary' ? id : workshopSection === 'parts' ? 'parts'
+      : !id || id === 'top' ? 'top' : 'topics';
+    const active = link.hash === '#' + activeSection;
     link.classList.toggle('active', active);
     if (active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
@@ -70,7 +83,9 @@ function showLinkedArticle() {
 }
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
-  const section = link && document.getElementById(link.hash.slice(1));
+  if (!link) return;
+  workshop.reveal(link.hash.slice(1));
+  const section = document.getElementById(link.hash.slice(1));
   if (section?.tagName === 'DETAILS') section.open = true;
 });
 window.addEventListener('hashchange', showLinkedArticle);
@@ -150,7 +165,7 @@ function renderSearch() {
   const descriptionMatches = termResults.filter(item =>
     !matches(item.title, query) && matches(item.search, query)
   );
-  const found = query ? [...titleMatches, ...articleMatches, ...descriptionMatches] : articleResults;
+  const found = query ? [...titleMatches, ...workshop.search(query), ...articleMatches, ...descriptionMatches] : articleResults;
   results.replaceChildren(...found.map(item => {
     const link = document.createElement('a');
     link.href = '#' + item.id;

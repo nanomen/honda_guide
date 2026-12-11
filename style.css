@@ -29,3 +29,48 @@ body[data-car="freed"] .hero-image img { object-fit: contain; }
   .row-number { left: -1px; }
   .chair { width: 21px; }
 }
+
+.parts-section { padding-block: 54px 60px; background: #e8ecdf; border-block: 1px solid #d5ddcc; }
+.parts-section .subtitle, .repairs .subtitle { max-width: 75ch; }
+.fit-help { margin-top: 14px; max-width: 840px; font-size: 14px; }
+.fit-help summary { color: #31583f; cursor: pointer; font-weight: 650; }
+.fit-help ol { padding-left: 24px; }
+.fit-help li { margin: 6px 0; }
+.parts-tools { margin-top: 24px; display: flex; align-items: stretch; flex-wrap: wrap; gap: 10px; }
+.parts-tools .field, .parts-tools .more { margin: 0; }
+.parts-tools .field { flex: 1 1 255px; max-width: 550px; }
+.group-field { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 14px; }
+.group-field select { max-width: 100%; color: var(--ink); background: var(--white); font: inherit; border: 1px solid #bccaba; border-radius: 7px; padding: 10px 8px; }
+select:focus-visible, summary:focus-visible { outline: 2px solid #9b5b28; outline-offset: 2px; }
+.part-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 9px; }
+.part-card { min-width: 0; background: var(--white); border: 1px solid #c8d3c3; border-radius: 8px; }
+.part-card[open] { border-color: #86a18a; }
+.part-card summary { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 16px; cursor: pointer; }
+.part-card summary::-webkit-details-marker { display: none; }
+.part-card summary small { grid-column: 1; color: #506a56; font-size: 12px; }
+.part-card summary strong { grid-column: 1; line-height: 1.3; }
+.part-card summary code { grid-column: 1; width: fit-content; font-size: 14px; color: #3a5744; }
+.part-card summary::after { content: '+'; grid-area: 1/2/4/3; align-self: center; font-size: 24px; color: #496b52; }
+.part-card[open] summary::after { content: '−'; }
+.part-body { padding: 0 16px 16px; font-size: 14px; overflow-wrap: anywhere; }
+.part-body > p, .part-body > a, .part-body h3 { margin-top: 10px; }
+.part-body > a { display: block; }
+.part-body a { color: #345e47; text-decoration: underline; text-underline-offset: 2px; }
+.part-body h3 { font-size: 14px; }
+.part-facts { display: grid; grid-template-columns: minmax(105px,.65fr) 1fr; gap: 5px 10px; border-top: 1px solid var(--line); padding-top: 10px; margin: 0; }
+.part-facts dt, .part-permalink { color: var(--muted); }
+.part-facts dd { margin: 0; }
+.workshop-links { margin: 4px 0; padding-left: 19px; }
+.job-steps li { padding-left: 4px; }
+.job-steps li::marker { font-weight: 700; color: #44624c; }
+@media(max-width:760px) {
+  .parts-section { padding-block: 40px; }
+  .part-grid { grid-template-columns: 1fr; }
+  .parts-tools .field { flex-basis: 100%; max-width: none; }
+}
+@media(max-width:440px) {
+  .bar nav { gap: 14px; font-size: 13px; }
+  .parts-tools .field { padding-inline: 9px; }
+  .parts-tools .field input { font-size: 14px; }
+  .group-field { max-width: 100%; }
+}
