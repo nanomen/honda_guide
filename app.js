@@ -1,15 +1,18 @@
-const model = new URLSearchParams(location.search).get('car') === 'freed' ? 'freed' : 'stepwgn';
+const requestedModel = new URLSearchParams(location.search).get('car');
+const model = Object.hasOwn(cars, requestedModel) ? requestedModel : 'stepwgn';
 const car = cars[model];
+const isQashqai = model === 'qashqai';
+const make = car.make || 'Honda';
 document.body.dataset.car = model;
 document.querySelector(`[data-model="${model}"]`).setAttribute('aria-current', 'page');
-document.title = `Honda ${car.name} ${car.body} — справочник владельца`;
-document.querySelector('.hero h1').innerHTML = `Honda<br>${car.name} <em>${car.body}</em>`;
+document.title = `${make} ${car.name} ${car.body} — справочник владельца`;
+document.querySelector('.hero h1').innerHTML = `${make}<br>${car.name} <em>${car.body}</em>`;
 document.querySelector('.hero-copy p').textContent = car.intro;
 document.querySelector('.eyebrow').innerHTML = '<span></span>' + car.edition.toUpperCase();
 const hero = document.querySelector('.hero-image img');
 hero.src = car.image;
 hero.alt = car.alt;
-document.querySelector('.hero-image figcaption').innerHTML = `${car.name.toUpperCase()} / ${car.body} <span>JAPAN · JDM</span>`;
+document.querySelector('.hero-image figcaption').innerHTML = `${car.name.toUpperCase()} / ${car.body} <span>${isQashqai ? 'СБОРКА UK · РЫНОК РФ' : 'JAPAN · JDM'}</span>`;
 const specValues = document.querySelectorAll('.specs strong');
 specValues[0].textContent = car.body;
 specValues[1].textContent = car.engine;
@@ -19,8 +22,9 @@ specValues[3].textContent = car.tyres;
 const baseGuides = model === 'freed'
   ? [...freedGuides, ...stepGuides.filter(([id]) => id === 'audio' || id === 'driving')]
   : stepGuides;
-const guides = [
+const guides = isQashqai ? qGuides : [
   ...baseGuides.filter(([id]) => id !== 'sources'),
+  ...japanGuides(model),
   ['seats', 'Компоновка салона и багажник', cabinGuide(car)],
   ['accessories', 'Аксессуары для ' + car.name, accessoryGuide(car)],
   ['services', 'Клубные и профильные сервисы Москвы и области', serviceGuide],
@@ -29,6 +33,41 @@ const guides = [
   baseGuides.find(([id]) => id === 'sources')
 ];
 
+if (isQashqai) {
+  document.getElementById('japan').remove();
+  document.querySelector('.card[href="#japan"]').remove();
+  specValues[0].nextElementSibling.textContent = '2011 · рынок РФ';
+  specValues[2].textContent = '5-ступ. МКПП';
+  document.querySelector('.bar .brand > span:last-child').innerHTML = 'NISSAN <b>ATLAS</b><small>СПРАВОЧНИК ВЛАДЕЛЬЦА</small>';
+  document.querySelector('footer .brand').lastChild.textContent = ' NISSAN ATLAS';
+  const labels = {
+    buy:['Версия и покупка','Как опознать HR16DE, сверить оснащение и осмотреть машину.'],
+    dictionary:['Словарь приборов','Индикаторы, кнопки магнитолы и ручной кондиционер.'],
+    battery:['Аккумулятор','Размеры, полярность и варианты замены для 1.6.'],
+    fluids:['Масла и жидкости','Двигатель HR16DE, 5МТ, охлаждение и тормоза.'],
+    driving:['Механика и передний привод','Сцепление, выбор передачи и зимняя дорога.'],
+    seats:['Места и багаж','Два ряда, пять мест и складывание задних спинок.'],
+    accessories:['Аксессуары','Щётки и модельные коврики для пятиместного J10.'],
+    owners:['Опыт владельцев','Печка работает только на максимуме — с чего начать проверку.']
+  };
+  for (const [id, [title, text]] of Object.entries(labels)) {
+    const card = document.querySelector('.card[href="#' + id + '"]');
+    card.querySelector('h3').textContent = title;
+    card.querySelector('p').textContent = text;
+  }
+  document.querySelector('.kanji').textContent = 'A/C';
+  document.querySelector('.actions .secondary').innerHTML = 'Словарь приборов <span>→</span>';
+  document.querySelector('#dictionary .section-label').textContent = 'ПРИБОРЫ И ОРГАНЫ УПРАВЛЕНИЯ';
+  document.querySelector('#dictionary .subtitle').textContent = 'Найдите обозначение на панели или название функции.';
+  document.querySelector('#dictionary th').textContent = 'Обозначение';
+  document.getElementById('term-search').placeholder = 'Например, A/C или обогрев';
+  document.getElementById('parts-search').placeholder = 'Например, 15208-65F0C или помпа';
+  document.querySelector('#fit-help summary').textContent = 'Как проверить применимость по VIN';
+  const fit = document.querySelectorAll('#fit-help li');
+  fit[0].textContent = 'Сверьте VIN из 17 знаков с документами и кузовом. Для электронного каталога нужны рынок РФ, J10, месяц выпуска, HR16DE, левый руль, механика и передний привод.';
+  fit[1].textContent = 'Попросите продавца проверить номер в каталоге Nissan по VIN, границу выпуска и действующую замену артикула. Год регистрации и название комплектации сами по себе дают неполный подбор.';
+  fit[2].textContent = 'Сравните со снятой деталью размеры, разъём и крепления. Уточните тип суппорта, ручное управление кондиционером и установленную фару. Стороны RH/LH определяют по ходу движения. Водитель в этой машине сидит слева.';
+}
 const icons = {
   search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>',
   diagonal: '<path d="M6 18 18 6M8 6h10v10"/>',
@@ -57,7 +96,8 @@ for (const [id, title, content] of guides) {
   body.className = 'article';
   body.innerHTML = content;
   section.append(summary, body);
-  articles.append(section);
+  const list = id.startsWith('jp-') ? document.getElementById('japan-list') : articles;
+  list.append(section);
 }
 const workshop = initWorkshop(model, car);
 function showLinkedArticle() {
@@ -69,7 +109,8 @@ function showLinkedArticle() {
     : id === 'repairs' || id.startsWith('diy-') ? 'repairs' : '';
   document.querySelectorAll('[data-model]').forEach(link => {
     const sharedJob = id.startsWith('diy-') && repairsFor(link.dataset.model).some(job => 'diy-' + job.id === id);
-    const destination = sharedJob ? id : workshopSection;
+    const fromJapan = id === 'japan' || id.startsWith('jp-');
+    const destination = fromJapan && link.dataset.model !== 'qashqai' ? 'japan' : sharedJob ? id : workshopSection;
     link.href = '?car=' + link.dataset.model + (destination ? '#' + destination : '');
   });
   document.querySelectorAll('.bar nav a').forEach(link => {
@@ -96,7 +137,8 @@ const termBody = document.querySelector('#terms');
 const termCount = document.querySelector('#term-count');
 const more = document.querySelector('#more');
 const filters = document.querySelector('#filters');
-const entries = Object.entries(glossary).flatMap(([category, lines]) =>
+const modelGlossary = isQashqai ? qGlossary : {...glossary, 'Из бортжурналов': japanTerms[model]};
+const entries = Object.entries(modelGlossary).flatMap(([category, lines]) =>
   lines.split('\n').map(line => ({category, values: line.split('|')}))
 );
 let category = 'Все';
@@ -112,7 +154,7 @@ function renderDictionary() {
     const row = document.createElement('tr');
     for (const [index, value] of entry.values.entries()) {
       const cell = row.insertCell();
-      if (index === 0) cell.lang = 'ja';
+      if (index === 0 && !isQashqai) cell.lang = 'ja';
       cell.textContent = value;
     }
     return row;
@@ -124,7 +166,7 @@ function renderDictionary() {
     button.setAttribute('aria-pressed', String(button.textContent === category));
   });
 }
-for (const name of ['Все', ...Object.keys(glossary)]) {
+for (const name of ['Все', ...Object.keys(modelGlossary)]) {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = name;
@@ -150,7 +192,7 @@ const dialog = document.querySelector('#search-dialog');
 const globalInput = document.querySelector('#global-search');
 const results = document.querySelector('#results');
 const articleResults = guides.map(([id, title]) => ({
-  id, title, description: 'Раздел энциклопедии',
+  id, title, description: id.startsWith('jp-') ? 'Японские бортжурналы · ' + car.name : 'Раздел энциклопедии',
   search: title + ' ' + document.querySelector('#' + id + ' .article').textContent
 }));
 const termResults = entries.map(({category, values}) => ({

@@ -4,6 +4,8 @@ const workshopManual = {
   freed: 'https://www.honda.co.jp/ownersmanual/webom/jpn/freed/2017/details/'
 };
 const partSources = {
+  rpAccess: ['Honda Access · оригинальный каталог, лоток багажника, лист 7 PDF', 'https://www.honda.co.jp/ACCESS/auto-archive/stepwgn/2017/pdf/stepwgn_accessories_catalog_1702.pdf?220331#page=7'],
+  gbAccess: ['Honda Access · оригинальный каталог, резиновые коврики, лист 22 PDF', 'https://www.honda.co.jp/ACCESS/auto-archive/freed/2019/pdf/freed_accessories_catalog_1905.pdf?220331#page=22'],
   rpService: ['Honda House · ТО Stepwgn V', 'https://hondahouse.ru/service_pack_stepwgn5'],
   gbService: ['Honda House · ТО Freed II', 'https://hondahouse.ru/service_pack_freed2'],
   gbLog: ['Справочник владельцев Freed GB5', 'https://telegra.ph/HONDA-FREED-GB5-12-05'],
@@ -46,6 +48,7 @@ function part(name, number, quantity, note, source, options = {}) {
 }
 
 function partsFor(model) {
+  if (model === 'qashqai') return qParts;
   const freed = model === 'freed';
   const service = freed ? 'gbService' : 'rpService';
   const manual = freed ? 'gbManual' : 'rpManual';
@@ -153,6 +156,13 @@ function partsFor(model) {
   return {
     'Двигатель и приводной ремень': engine, 'Вариатор CVT': transmission,
     'Топливная система': fuel, 'Тормоза': brakes, 'Подвеска и рулевое': suspension,
+    'Заводские аксессуары': freed ? [
+      part('Резиновые коврики переднего ряда', '08P18-TDK-010A', 'Комплект для переднего ряда', 'Номер из таблицы Honda Access для бензинового Freed. Архив охватывает GB5-100 и GB5-600. Сверьте серию кузова и крепление коврика водителя.', 'gbAccess'),
+      part('Резиновый коврик второго ряда с раздельными креслами', '08P19-TDK-000A', 'Второй ряд', 'Для бензинового Freed с двумя отдельными креслами второго ряда. Для сдвига сиденья может потребоваться снять коврик.', 'gbAccess'),
+      part('Резиновый коврик второго ряда с диваном 60:40', '08P19-TDK-000B', 'Второй ряд', 'В таблице Honda Access позиция для бензинового Freed с делимым диваном второго ряда. Проверьте компоновку до заказа.', 'gbAccess')
+    ] : [
+      part('Лоток багажника с высоким бортом', '08U45-TAA-000', '1 лоток', 'В каталоге Honda Access для RP1-110 указан водостойкий лоток примерно 100 × 68 см. Применяется на полу багажника при убранном третьем ряде. Проверьте серию кузова и совместимость с уже установленными аксессуарами.', 'rpAccess')
+    ],
     'Салон и питание': cabin, 'Стеклоочистители': wipers, 'Освещение': lighting
   };
 }

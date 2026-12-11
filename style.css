@@ -74,3 +74,11 @@ select:focus-visible, summary:focus-visible { outline: 2px solid #9b5b28; outlin
   .parts-tools .field input { font-size: 14px; }
   .group-field { max-width: 100%; }
 }
+
+.model-links a { min-width: 0; }
+.q-layout { max-width: 245px; margin: 16px 0; }
+#catalog-sources p { margin-block: 8px; }
+#catalog-sources a { color: #345e47; text-decoration: underline; }
+
+.group-field { min-width: 0; }
+.group-field select { min-width: 0; }

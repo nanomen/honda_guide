@@ -11,7 +11,8 @@ function initWorkshop(model, car) {
   const reset = document.getElementById('parts-reset');
   const list = document.getElementById('parts-list');
   const repairList = document.getElementById('repair-list');
-  const modelName = 'Honda ' + car.name + ' ' + car.body + (model === 'freed' ? ' · 2017' : '');
+  const make = car.make || 'Honda';
+  const modelName = make + ' ' + car.name + ' ' + car.body + (model === 'freed' ? ' · 2017' : model === 'qashqai' ? ' · 2011' : '');
   document.querySelectorAll('[data-workshop-model]').forEach(label => {
     label.textContent = modelName.toUpperCase();
   });
@@ -47,6 +48,36 @@ function initWorkshop(model, car) {
     return normalizeText(value).split(/[\s/+-]+/).filter(Boolean);
   }
 
+  const nissan = model === 'qashqai';
+  const access = model === 'freed' ? 'freed/2019/' : 'stepwgn/2017/';
+  const factory = document.getElementById('catalog-sources');
+  const info = el('details', '', 'fit-help');
+  info.append(el('summary', 'Каталоги, руководства и происхождение номеров'));
+  const sourceLinks = nissan ? [
+    ['Руководство Nissan J10 на русском, PDF у дилера', qManual],
+    ['7zap · независимый каталог схем и оригинальных деталей J10', qCatalogue]
+  ] : [
+    partSources[model === 'freed' ? 'gbManual' : 'rpManual'],
+    ['Honda Access · заводской каталог аксессуаров и диапазоны кузовов', 'https://www.honda.co.jp/ACCESS/auto-archive/' + access],
+    ['Honda · официальный раздел запасных частей и расходников', 'https://www.honda.co.jp/auto-parts/']
+  ];
+  const scope = nissan ? 'Вкладка относится к J10 2011 года с HR16DE, 5МТ и передним приводом. 7zap показывает схемы семейства, а карточки поставщиков дают номера для предварительного подбора.'
+    : 'Honda публикует руководства с характеристиками и отдельные каталоги аксессуаров. Для ремонтных деталей здесь указан источник каждого номера. Открытый полный заводской каталог ремонтных деталей по номеру кузова для этой модели подтвердить не удалось.';
+  const fitRange = model === 'freed' ? 'Архив Honda Access охватывает в том числе GB5-100 и GB5-600. Выпуск каталога — май 2019 года.'
+    : 'Выпуск Honda Access за февраль 2017 года охватывает RP1-110. Диапазоны других выпусков проверяйте отдельно.';
+  info.append(el('p', scope));
+  if (!nissan) info.append(el('p', fitRange));
+  info.append(linkList(sourceLinks));
+  factory.append(info);
+
+  function provenance(key) {
+    if (['rpAccess','gbAccess'].includes(key)) return 'Заводской каталог Honda Access';
+    if (['qManual','gbManual','rpManual','gbKey','gbHead'].includes(key)) return 'Руководство автопроизводителя';
+    if (['gbWiper','gbBattery','rpBattery'].includes(key)) return 'Каталог производителя компонента';
+    if (key === 'gbLog' || partSources[key][1].includes('stepwgn-rp.ru')) return 'Справочник владельцев';
+    return 'Подбор сервиса или продавца';
+  }
+
   function makeCard(item, group) {
     const card = el('details', '', 'part-card');
     card.id = 'part-' + item.number.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
@@ -54,7 +85,8 @@ function initWorkshop(model, car) {
     summary.append(el('small', group), el('strong', item.name), el('code', item.number));
     const panel = el('div', '', 'part-body');
     const facts = el('dl', '', 'part-facts');
-    facts.append(el('dt', item.kind || 'Оригинальный номер'), el('dd', (item.brand || 'Honda') + ' · ' + item.number),
+    facts.append(el('dt', item.kind || 'Номер ' + make + ' в подборе'), el('dd', (item.brand || make) + ' · ' + item.number),
+      el('dt', 'Источник номера'), el('dd', provenance(item.source)),
       el('dt', 'Количество / поставка'), el('dd', item.quantity));
     if (item.alternatives?.length) facts.append(el('dt', 'Аналоги и варианты'), el('dd', item.alternatives.join(' · ')));
     panel.append(facts, el('p', item.note), el('h3', 'Где сверить'));
@@ -78,7 +110,7 @@ function initWorkshop(model, car) {
       list.append(card);
       const codes = [item.number, ...(item.alternatives || [])];
       const revisions = item.note.match(/\b[A-Z0-9]+(?:-[A-Z0-9]+)+\b/g) || [];
-      const haystack = [item.name, group, item.note, item.brand || 'Honda', ...codes].join(' ');
+      const haystack = [item.name, group, item.note, item.brand || make, ...codes].join(' ');
       records.push({
         item, group, card, id: card.id, title: item.name + ' · ' + item.number,
         description: modelName + ' / ' + group, text: normalizeText(haystack),

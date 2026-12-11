@@ -1,5 +1,6 @@
 // Руководства относятся к штатному оснащению выбранной машины.
 function repairsFor(model) {
+  if (model === 'qashqai') return qJobs;
   const freed = model === 'freed';
   function honda(page, chapter) {
     return freed
@@ -33,7 +34,7 @@ function repairsFor(model) {
         'Уложите новый фильтр в паз по всему периметру. Заведите зацепы крышки, закройте защёлки и верните хомут в прежнее положение, если его снимали.'
       ],
       check: 'Крышка сидит ровно, резиновый край не зажат, патрубок закреплён. После запуска нет нового свиста или индикации неисправности двигателя.',
-      sources: freed ? [serviceModel, ['Замена элемента на Freed GB5 · видео', 'https://www.youtube.com/shorts/eJnmRzokB7g']] : [['Stepwgn RP · фотографии корпуса и защёлок', 'https://stepwgn-rp.ru/obsluzhivanie/zamena-vozdushnogo-filtra.php']]
+      sources: freed ? [serviceModel] : [['Stepwgn RP · фотографии корпуса и защёлок', 'https://stepwgn-rp.ru/obsluzhivanie/zamena-vozdushnogo-filtra.php']]
     },
     {
       id: 'oil', name: 'Заменить моторное масло и фильтр', area: 'Двигатель', tools: 'Масло по руководству, фильтр, новая шайба, ключ для пробки, съёмник фильтра, динамометрический ключ, ёмкость от 5 л, воронка, ветошь. Нужна яма, подъёмник или надёжные опоры.',
