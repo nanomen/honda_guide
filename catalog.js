@@ -12,7 +12,7 @@ function initWorkshop(model, car) {
   const list = document.getElementById('parts-list');
   const repairList = document.getElementById('repair-list');
   const make = car.make || 'Honda';
-  const modelName = make + ' ' + car.name + ' ' + car.body + (model === 'freed' ? ' · 2017' : model === 'qashqai' ? ' · 2011' : '');
+  const modelName = make + ' ' + car.name + ' ' + car.body + (model === 'rapid' ? ' · 2014–2015' : model === 'freed' ? ' · 2017' : model === 'qashqai' ? ' · 2011' : '');
   document.querySelectorAll('[data-workshop-model]').forEach(label => {
     label.textContent = modelName.toUpperCase();
   });
@@ -53,7 +53,7 @@ function initWorkshop(model, car) {
   const factory = document.getElementById('catalog-sources');
   const info = el('details', '', 'fit-help');
   info.append(el('summary', 'Каталоги, руководства и происхождение номеров'));
-  const sourceLinks = nissan ? [
+  const sourceLinks = model === 'rapid' ? rapidCatalogLinks : nissan ? [
     ['Руководство Nissan J10 на русском, PDF у дилера', qManual],
     ['7zap · независимый каталог схем и оригинальных деталей J10', qCatalogue]
   ] : [
@@ -61,16 +61,17 @@ function initWorkshop(model, car) {
     ['Honda Access · заводской каталог аксессуаров и диапазоны кузовов', 'https://www.honda.co.jp/ACCESS/auto-archive/' + access],
     ['Honda · официальный раздел запасных частей и расходников', 'https://www.honda.co.jp/auto-parts/']
   ];
-  const scope = nissan ? 'Вкладка относится к J10 2011 года с HR16DE, 5МТ и передним приводом. 7zap показывает схемы семейства, а карточки поставщиков дают номера для предварительного подбора.'
+  const scope = model === 'rapid' ? rapidCatalogScope : nissan ? 'Вкладка относится к J10 2011 года с HR16DE, 5МТ и передним приводом. 7zap показывает схемы семейства, а карточки поставщиков дают номера для предварительного подбора.'
     : 'Honda публикует руководства с характеристиками и отдельные каталоги аксессуаров. Для ремонтных деталей здесь указан источник каждого номера. Открытый полный заводской каталог ремонтных деталей по номеру кузова для этой модели подтвердить не удалось.';
   const fitRange = model === 'freed' ? 'Архив Honda Access охватывает в том числе GB5-100 и GB5-600. Выпуск каталога — май 2019 года.'
     : 'Выпуск Honda Access за февраль 2017 года охватывает RP1-110. Диапазоны других выпусков проверяйте отдельно.';
   info.append(el('p', scope));
-  if (!nissan) info.append(el('p', fitRange));
+  if (make === 'Honda') info.append(el('p', fitRange));
   info.append(linkList(sourceLinks));
   factory.append(info);
 
   function provenance(key) {
+    if (partSources[key][2]) return partSources[key][2];
     if (['rpAccess','gbAccess'].includes(key)) return 'Заводской каталог Honda Access';
     if (['qManual','gbManual','rpManual','gbKey','gbHead'].includes(key)) return 'Руководство автопроизводителя';
     if (['gbWiper','gbBattery','rpBattery'].includes(key)) return 'Каталог производителя компонента';
@@ -114,7 +115,7 @@ function initWorkshop(model, car) {
       records.push({
         item, group, card, id: card.id, title: item.name + ' · ' + item.number,
         description: modelName + ' / ' + group, text: normalizeText(haystack),
-        compact: [...codes, ...revisions].map(code => words(code).join('')).join(' ')
+        compact: [...codes, ...revisions].map(code => words(code).join('').replaceAll('.', '')).join(' ')
       });
     }
   }
@@ -142,7 +143,7 @@ function initWorkshop(model, car) {
 
   function findParts(query) {
     const terms = words(query);
-    return records.filter(record => terms.every(term => record.text.includes(term) || record.compact.includes(term)));
+    return records.filter(record => terms.every(term => record.text.includes(term) || record.compact.includes(term.replaceAll('.', '') || term)));
   }
 
   let expanded = false;

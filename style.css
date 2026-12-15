@@ -21,6 +21,9 @@ body[data-car="freed"] .hero-image img { object-fit: contain; }
 .chair { width: 29px; height: 26px; border-radius: 5px; background: #476a56; color: white; text-align: center; border-bottom: 5px solid #263f32; font: 700 12px/21px system-ui,sans-serif; }
 .row-number { position: absolute; left: -8px; top: 4px; font: 600 10px/1.4 system-ui,sans-serif; color: #526654; }
 .layout p,.source-note { font-size: 13px; color: #4d6052; }
+@media(max-width:940px) {
+  .model-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+}
 @media(max-width:560px) {
   .model-links a { flex: 1; flex-direction: column; align-items: flex-start; gap: 0; }
   .layouts { gap: 7px; }
@@ -82,3 +85,17 @@ select:focus-visible, summary:focus-visible { outline: 2px solid #9b5b28; outlin
 
 .group-field { min-width: 0; }
 .group-field select { min-width: 0; }
+
+body[data-car="rapid"] .hero-image { aspect-ratio: 2; }
+.rapid-cargo {
+  margin: 0 auto;
+  padding: 6px 2px;
+  max-width: 102px;
+  border: 1px dashed #617c68;
+  background: #edf0e5;
+  color: #334f3b;
+  font: 600 12px/16px system-ui, sans-serif;
+  text-align: center;
+  border-radius: 4px;
+}
+.rapid-cargo.extended { display: grid; align-content: center; min-height: 62px; }

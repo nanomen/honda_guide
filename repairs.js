@@ -1,5 +1,6 @@
 // Руководства относятся к штатному оснащению выбранной машины.
 function repairsFor(model) {
+  if (model === 'rapid') return rapidJobs;
   if (model === 'qashqai') return qJobs;
   const freed = model === 'freed';
   function honda(page, chapter) {

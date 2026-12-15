@@ -48,6 +48,7 @@ function part(name, number, quantity, note, source, options = {}) {
 }
 
 function partsFor(model) {
+  if (model === 'rapid') return rapidParts;
   if (model === 'qashqai') return qParts;
   const freed = model === 'freed';
   const service = freed ? 'gbService' : 'rpService';
